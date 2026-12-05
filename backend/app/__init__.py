@@ -17,6 +17,7 @@ def create_app(config_object=Config):
     CORS(app, origins = app.config["CORS_ORIGINS"])
 
     from .routes import api
+    from .recipes import recipes_api
     app.register_blueprint(api, url_prefix="/api")
     #create tables on startup. Swap for Flask-Migrate later
     with app.app_context():
