@@ -6,7 +6,7 @@ from .models import Item
 
 recipes_api = Blueprint("recipes", __name__)
 
-MEALDB = "https://www.themealdb.come/api/json/v1/1"
+MEALDB = "https://www.themealdb.com/api/json/v1/1"
 #how many pantry items we look up per request
 MAX_INGREDIENTS = 10
 #how many recipes we return
@@ -38,10 +38,10 @@ def meals_with_ingredients(name):
     """Meals that use an ingredient. Tries the full name, then its last word
     ('Whole Milk' -> 'Milk'), because TheMealDB uses short ingredient names."""
     candidates = [name.strip()] 
-    if "" in name.strip(): 
+    if " " in name.strip(): 
         candidates.append(name.strip().split()[-1])
     for candidate in candidates: 
-        meals = _get("filter.php", i = candidate.replace("", "_")).get("meals") or []
+        meals = _get("filter.php", i=candidate.replace(" ", "_")).get("meals") or []
         if meals: 
             return meals
     return []

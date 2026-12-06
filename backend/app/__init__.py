@@ -19,6 +19,7 @@ def create_app(config_object=Config):
     from .routes import api
     from .recipes import recipes_api
     app.register_blueprint(api, url_prefix="/api")
+    app.register_blueprint(recipes_api, url_prefix="/api")
     #create tables on startup. Swap for Flask-Migrate later
     with app.app_context():
         db.create_all()
