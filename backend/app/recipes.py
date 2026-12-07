@@ -1,8 +1,8 @@
 #Recipe suggestions from TheMealDB, based on what's in the pantry. 
 import time
 import requests
-from flask import Blueprint, jsonify
-from .models import Item
+from flask import Blueprint, current_app, jsonify
+from .models import Item, expiry_status
 
 recipes_api = Blueprint("recipes", __name__)
 
@@ -13,6 +13,9 @@ MAX_INGREDIENTS = 10
 MAX_RESULTS = 12 
 #themealDB data rarely changes
 CACHE_SECONDS = 3600
+#how mcuh each pantry item counts toward a recipe's score, by expiry 
+#Anything not listed (fresh, not date) counts 1 
+WEIGHTS = { "use_soon": 3, "this_week": 2} 
 
 _cache = {}
 
@@ -49,10 +52,19 @@ def meals_with_ingredients(name):
 @recipes_api.get("/recipes/suggestions")
 def suggestions(): 
     """Recipes ranked by how many pantry items they use."""
-    items = Item.query.filter(Item.quantity > 0 ). order_by(
+    use_soon_days = current_app.config["USE_SOON_DAYS"]
+    candidates = Item.query.filter(Item.quantity > 0 ). order_by(
         Item.expiration_date.is_(None), Item.expiration_date
 
     ).limit(MAX_INGREDIENTS).all()
+
+    #Skip expired food
+    items = []
+    for item in candidates: 
+        status = expiry_status(item.days_until_expiry(), use_soon_days)
+        if status != "expired": 
+            items.append((item, status))
+    items = items[:MAX_INGREDIENTS]
 
     found = {}
     try: 
@@ -62,11 +74,17 @@ def suggestions():
                     "id": meal["idMeal"],
                     "name": meal["strMeal"], 
                     "thumbnail": meal["strMealThumb"],
-                    "uses":[]
+                    "uses":[],
+                    "uses_expiring": [],
+                    "score": 0,
 
                 })
                 if item.name not in entry["uses"]: 
                     entry["uses"].append(item.name)
+                    entry["score"] += WEIGHTS.get(status, 1)
+                    if status == "use_soon": 
+                        entry["uses_expiriing"].append(item.name)
+
     except MealDBError: 
         return jsonify(error = "Recipe service is unavailable. Try again in a minute"), 502
     ranked = sorted(found.values(), key = lambda r: (-len(r["uses"]), r["name"]))
