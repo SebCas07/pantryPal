@@ -404,3 +404,73 @@ button:disabled {
     transition-duration: 0.01ms !important;
   }
 }
+
+.recipes-header{ 
+  display: flex;
+  justify-content: space-between; 
+  align-items: center; 
+  margin-bottom: 12px; 
+
+}
+
+.recipes-header h2 { margin: 0;}
+
+.recipe-grid { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); 
+  gap: 14px; 
+
+}
+
+.recipe-card { 
+  border: 1px solid #e2e0d9; 
+  border-radius: 8px; 
+  overflow: hidden; 
+  background: #fff; 
+
+}
+
+.recipe-card img { 
+  width: 100%; 
+  aspect-ratio: 1; 
+  object-fit: cover; 
+  display: block; 
+
+}
+
+.recipe-card h3{ 
+  font-size: .95rem; 
+  margin: 8px 10px 4px; 
+
+}
+
+.recipe-card p { 
+  font-size: .8rem; 
+  color: #6b716d; 
+  margin: 0 10px 10px;
+}
+
+.recipe-item { 
+  list-style: none; 
+  padding: 8px; 
+  border: 1px solid #e2e0d9; 
+  border-radius: 8px; 
+  margin-bottom: 10px; 
+
+}
+
+.recipe-item.uses-expiring { 
+  border: 2px solid #c77700; 
+}
+
+.recipe-item .pill { 
+  display: inline-block; 
+  margin-bottom: 4px; 
+}
+
+.recipes-header{ 
+  display:flex; 
+  justify-content: space-between; 
+  align-items: center;
+
+}

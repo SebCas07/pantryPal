@@ -38,7 +38,12 @@ export default function Recipes() {
 
   return (
     <section className="card" aria-labelledby="recipes-title">
-      <h2 id="recipes-title">Recipe suggestions</h2>
+      <div className = "recipes-header"> 
+        <h2 id = "recipes-title"> Recipe Suggestions </h2>
+        <button type ="button" onClick = {() => setReloadKey((key) => key + 1 )} disabled = {isLoading}> 
+          Refresh
+        </button>
+      </div>
       {isLoading ? (
         <p role="status">Finding recipes for your pantry...</p>
       ) : error ? (
@@ -55,19 +60,27 @@ export default function Recipes() {
       ) : (
         <ul>
           {suggestions.map((recipe) => (
-            <li key={recipe.id}>
+            <li key={recipe.id} className = { `recipe-item ${recipe.uses_expiring?.length ? 'uses-expiring': ''}`} >
               {recipe.thumbnail && (
                 <img
-                  src={recipe.thumbnail}
-                  alt=""
-                  width="120"
-                  height="90"
-                  loading="lazy"
-                  style={{ objectFit: 'cover' }}
-                />
+                  src = {recipe.thumbnail}
+                  alt = ""
+                  width = "120" 
+                  height = "90"
+                  loading = "lazy"
+                  style = {{objectFit: `cover` }}
+                  />
               )}
-              <h3>{recipe.name}</h3>
-              <p>Uses: {recipe.uses.join(', ')}</p>
+              <h3>
+                {recipe.name}
+              </h3>
+              {recipe.uses_expiring?.length > 0 && (
+                <span className = "pill use_soon"> 
+                  Use soon: {recipe.uses_expiring.join(', ')} 
+                </span> 
+              )}
+              <p> Uses: {recipe.uses.join(', ')}</p>
+
             </li>
           ))}
         </ul>
