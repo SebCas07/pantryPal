@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react'
+import { recipeSuggestions } from '../api.js'
+
+export default function Recipes() {
+  const [suggestions, setSuggestions] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadSuggestions() {
+      setIsLoading(true)
+      setError('')
+
+      try {
+        const results = await recipeSuggestions()
+        if (active) {
+          setSuggestions(results)
+        }
+      } catch (requestError) {
+        if (active) {
+          setError(requestError.message)
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadSuggestions()
+    return () => {
+      active = false
+    }
+  }, [reloadKey])
+
+  return (
+    <section className="card" aria-labelledby="recipes-title">
+      <h2 id="recipes-title">Recipe suggestions</h2>
+      {isLoading ? (
+        <p role="status">Finding recipes for your pantry...</p>
+      ) : error ? (
+        <div>
+          <p role="alert">{error}</p>
+          <button type="button" onClick={() => setReloadKey((key) => key + 1)}>
+            Try again
+          </button>
+        </div>
+      ) : suggestions.length === 0 ? (
+        <p className="empty">
+          No recipe suggestions yet. Add ingredients to your pantry to get started.
+        </p>
+      ) : (
+        <ul>
+          {suggestions.map((recipe) => (
+            <li key={recipe.id}>
+              {recipe.thumbnail && (
+                <img
+                  src={recipe.thumbnail}
+                  alt=""
+                  width="120"
+                  height="90"
+                  loading="lazy"
+                  style={{ objectFit: 'cover' }}
+                />
+              )}
+              <h3>{recipe.name}</h3>
+              <p>Uses: {recipe.uses.join(', ')}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
