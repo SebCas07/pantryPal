@@ -1,3 +1,4 @@
+import Recipes from "./components/Recipes.jsx"
 import { useCallback, useEffect, useState } from 'react'
 import * as api from './api'
 import Dashboard from './components/Dashboard.jsx'
@@ -142,6 +143,8 @@ function App() {
           />
         )}
       </section>
+
+      <Recipes />
     </main>
   )
 }
