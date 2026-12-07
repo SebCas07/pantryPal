@@ -1,4 +1,5 @@
 import app.recipes as recipes
+from datetime import date, timedelta
 
 
 FAKE_MEALS = {
@@ -21,12 +22,39 @@ FAKE_MEALS = {
             "strMealThumb": "https://fake.test/omelette.jpg",
         },
     ],
+    "chicken": [
+        {
+            "idMeal": "3",
+            "strMeal": "Chicken Rice Bowl",
+            "strMealThumb": "https://fake.test/chicken-rice-bowl.jpg",
+        },
+        {
+            "idMeal": "4",
+            "strMeal": "Chicken Curry",
+            "strMealThumb": "https://fake.test/chicken-curry.jpg",
+        },
+    ],
+    "rice": [
+        {
+            "idMeal": "3",
+            "strMeal": "Chicken Rice Bowl",
+            "strMealThumb": "https://fake.test/chicken-rice-bowl.jpg",
+        },
+        {
+            "idMeal": "5",
+            "strMeal": "Rice Pudding",
+            "strMealThumb": "https://fake.test/rice-pudding.jpg",
+        },
+    ],
 }
 
-def add(client, name, quantity=1):
+
+def add(client, name, quantity=1, **fields):
+    payload = {"name": name, "quantity": quantity, "category": "other"}
+    payload.update(fields)
     return client.post(
         "/api/items",
-        json={"name": name, "quantity": quantity, "category": "other"},
+        json=payload,
     )
 
 
@@ -58,7 +86,7 @@ def test_recipe_suggestions_rank_by_number_of_pantry_items(client, monkeypatch):
 
 def test_recipe_suggestions_return_empty_when_no_meals_match(client, monkeypatch):
     fake_mealdb(monkeypatch)
-    add(client, "Rice")
+    add(client, "Salt")
 
     response = client.get("/api/recipes/suggestions")
 
@@ -80,3 +108,26 @@ def test_recipe_service_error_is_reported(client, monkeypatch):
     assert response.get_json()["error"] == (
         "Recipe service is unavailable. Try again in a minute"
     )
+
+def days_from_now(n): 
+    return (date.today() + timedelta(days = n)).isoformat()
+
+def test_recipes_using_expiring_items_come_first(client, monkeypatch):
+    fake_mealdb(monkeypatch)
+    add(client, "Chicken", expiration_date = days_from_now(30))
+    add(client, "Rice", expiration_date = days_from_now(1))
+    body = client.get("/api/recipes/suggestions").get_json()
+    assert [recipe["name"] for recipe in body] == [
+        "Chicken Rice Bowl",
+        "Rice Pudding",
+        "Chicken Curry",
+    ]
+    assert body[0]["uses_expiring"] == ["Rice"]
+    assert body[1]["uses_expiring"] == ["Rice"]
+    assert body[2]["uses_expiring"] == []
+
+
+def test_expired_items_are_not_suggested(client, monkeypatch):
+    fake_mealdb(monkeypatch)
+    add(client, "Milk", expiration_date = days_from_now(-1))
+    assert client.get("/api/recipes/suggestions").get_json() == []

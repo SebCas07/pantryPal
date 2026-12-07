@@ -51,12 +51,12 @@ def meals_with_ingredients(name):
 
 @recipes_api.get("/recipes/suggestions")
 def suggestions(): 
-    """Recipes ranked by how many pantry items they use."""
+    """Recipes ranked so the ones using soon-to-expire items come first"""
     use_soon_days = current_app.config["USE_SOON_DAYS"]
     candidates = Item.query.filter(Item.quantity > 0 ). order_by(
         Item.expiration_date.is_(None), Item.expiration_date
 
-    ).limit(MAX_INGREDIENTS).all()
+    ).all()
 
     #Skip expired food
     items = []
@@ -68,7 +68,7 @@ def suggestions():
 
     found = {}
     try: 
-        for item in items: 
+        for item, status in items: 
             for meal in meals_with_ingredients(item.name): 
                 entry = found.setdefault(meal["idMeal"], {
                     "id": meal["idMeal"],
@@ -83,9 +83,9 @@ def suggestions():
                     entry["uses"].append(item.name)
                     entry["score"] += WEIGHTS.get(status, 1)
                     if status == "use_soon": 
-                        entry["uses_expiriing"].append(item.name)
+                        entry["uses_expiring"].append(item.name)
 
     except MealDBError: 
         return jsonify(error = "Recipe service is unavailable. Try again in a minute"), 502
-    ranked = sorted(found.values(), key = lambda r: (-len(r["uses"]), r["name"]))
+    ranked = sorted(found.values(), key = lambda r: (-r ["score"], -len(r["uses"]), r["name"]))
     return jsonify(ranked[:MAX_RESULTS])
