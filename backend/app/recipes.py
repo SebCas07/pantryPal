@@ -135,7 +135,7 @@ def recipe_details(meal_id):
         thumbnail = meal.get("strMealThumb"), 
         category = meal.get("strCategory"), 
         area = meal.get("strArea"), 
-        instructions = meal.get("strInstructuons") or "", 
+        instructions = meal.get("strInstructions") or "", 
         youtube = meal.get("strYoutube") or None, 
         source = meal.get("strSource") or None, 
         ingredients = ingredients, 
