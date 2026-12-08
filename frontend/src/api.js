@@ -1,7 +1,8 @@
 const API_BASE = '/api'
 
 export const recipeSuggestions = () => request('/recipes/suggestions')
-
+export const recipeDetails = (id) => request(`/recipes/${id}`)
+ 
 async function request(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, options)
   const data = response.status === 204 ? null : await response.json()

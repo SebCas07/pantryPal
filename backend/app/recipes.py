@@ -89,3 +89,56 @@ def suggestions():
         return jsonify(error = "Recipe service is unavailable. Try again in a minute"), 502
     ranked = sorted(found.values(), key = lambda r: (-r ["score"], -len(r["uses"]), r["name"]))
     return jsonify(ranked[:MAX_RESULTS])
+
+def _words(text): 
+    """Lowercase words with a trailing plural 's' removed ("Eggs" -> {"egg"})."""
+    words = set()
+    for word in text.lower().replace(",", " ").split(): 
+        words.add(word[:-1] if len(word) > 3 and word.endswith("s") else word)
+    return words
+
+def _in_pantry(ingredient, pantry_word_sets):
+    """True if eveyr word of the ingredient is in a panty item's name, or the other way round: 
+    `Chicken` matches "Chicken Breast", "Salt" does not match "Unsalted Butter". """
+
+    ing = _words(ingredient)
+    return any(ing <= item or item <= ing for item in pantry_word_sets if item)
+
+@recipes_api.get("/recipes/<meal_id>")
+def recipe_details(meal_id): 
+    """Full recipe: ingredients (marked if already in the pantry) and instructions."""
+    if not meal_id.isdigit(): 
+        return jsonify(error = "Recipe not found"), 404
+    try: 
+        meals = _get("lookup.php", i = meal_id).get("meals")
+    except MealDBError: 
+        return jsonify(error = "Recipe service is unavailable. Try again in a minute. "), 502
+    if not meals: 
+        return jsonify(error="Recipe not found"), 404
+    meal = meals[0]
+
+    pantry = [_words(i.name) for i in Item.query.filter(Item.quantity > 0).all()]
+    ingredients = []
+    for n in range(1, 21): 
+        name = (meal.get(f"strIngredient{n}") or "").strip()
+        if not name: 
+            continue
+        ingredients.append({
+            "name": name, 
+            "measure": (meal.get(f"strMeasure{n}") or "").strip(), 
+            "have": _in_pantry(name, pantry), 
+        })
+
+    return jsonify( 
+        id = meal["idMeal"], 
+        name = meal["strMeal"], 
+        thumbnail = meal.get("strMealThumb"), 
+        category = meal.get("strCategory"), 
+        area = meal.get("strArea"), 
+        instructions = meal.get("strInstructions") or "", 
+        youtube = meal.get("strYoutube") or None, 
+        source = meal.get("strSource") or None, 
+        ingredients = ingredients, 
+        have_count = sum (1 for i in ingredients if i["have"]), 
+
+    )

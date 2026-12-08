@@ -474,3 +474,123 @@ button:disabled {
   align-items: center;
 
 }
+
+.recipe-open { 
+  all: unset; 
+  cursor: pointer; 
+  display: block; 
+  width: 100%; 
+}
+
+.recipe-open:hover:not(:disable){ 
+  background: none; 
+  border: none; 
+}
+
+
+.recipe-open:focus-visible { 
+  outline: 3px solid #93c6a4; 
+  outline-offset: 2px; 
+  border-radius: 8px;
+
+}
+
+.recipe-item:has(.recipe-open:hover){
+  color: #ffffff;
+}
+
+.modal-backdrop { 
+  position: fixed; 
+  inset: 0; 
+  background: rgba(0,0,0, .45); 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  padding: 16px; 
+  z-index: 50; 
+
+}
+
+.modal { 
+  background: #fff; 
+  border-radius: 12px;
+  max-width: 640px; 
+  width: 100%; 
+  max-height: 90vh; 
+  overflow-y: auto; 
+  padding: 24px; 
+  position: relative; 
+
+}
+
+.modal-close, .modal-close:hover:not(:disabled){ 
+  position: absolute; 
+  top: 10px; 
+  right: 12px; 
+  min-height: auto; 
+  padding: 4px 8px; 
+  background: none; 
+  border: none; 
+  font-size: 1.6rem; 
+  line-height: 1; 
+  color: var(--color-muted);
+  cursor: pointer; 
+
+}
+
+.modal-close:hover:not(:disabled){ 
+  color: var(--color-ink); 
+}
+
+.recipe-meta{ 
+  color: var(--color-muted);
+  margin-top: -6px; 
+
+}
+
+.recipe-detail-img { 
+  width: 100%; 
+  max-height: 260px; 
+  object-fit: cover; 
+  border-radius: 8px; 
+
+}
+
+.ingredient-list { 
+  list-style: none; 
+  padding: 0; 
+  columns: 2;
+
+}
+
+.ingredient-list li { 
+  padding: 2px 0; 
+  break-inside: avoid; 
+
+}
+
+.ingredient-list li.have{ 
+  color: var(--color-green); 
+  font-weight: 600; 
+
+}
+
+.ingredient-list li.need { 
+  color: var(--color-muted);  
+
+}
+
+.recipe-links { 
+  display: flex; 
+  gap: 16px; 
+}
+
+.visually-hidden{ 
+  position: absolute;
+  width: 1px; 
+  height: 1px; 
+  overflow: hidden; 
+  clip: rect( 0 0 0 0); 
+  white-space: nowrap;
+  
+}
