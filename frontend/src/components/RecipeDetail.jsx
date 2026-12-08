@@ -29,7 +29,7 @@ export default function RecipeDetail({ recipeId, onClose}) {
             <div
                 className = "modal"
                 role = "dialog"
-                aria-model = "true"
+                aria-modal = "true"
                 aria-labelledby= "recipe-detail-title"
                 onClick = {(event) => event.stopPropagation()}
             > 
@@ -53,10 +53,10 @@ export default function RecipeDetail({ recipeId, onClose}) {
                         )} 
 
                         <h3> 
-                            Ingredients ({recipe.have_count} of {recipe.ingredients.length} in your pantry ) 
+                            Ingredients ({recipe.have_count ?? 0 } of {(recipe.ingredients || []).length} in your pantry ) 
                         </h3>
                         <ul className = "ingredient-list"> 
-                            {recipe.ingredients.map((ing) => ( 
+                            {(recipe.ingredients || []).map((ing) => ( 
                                 <li key = {ing.name} className = {ing.have ? `have` : `need`}> 
                                     <span aria-hidden = "true" > {ing.have ? 'yes' : 'no' } </span> {' '}
                                         {ing.measure} {ing.name} 
@@ -68,7 +68,7 @@ export default function RecipeDetail({ recipeId, onClose}) {
                         </ul>
 
                         <h3> Intructions </h3> 
-                            { recipe.intructions 
+                            { (recipe.intructions || '')
                                 .split(/\r?\n/)
                                 .filter((line) => line.trim())
                                 .map((line, index) => ( 

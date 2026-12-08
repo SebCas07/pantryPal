@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { recipeSuggestions } from '../api.js'
+import RecipeDetail from './RecipeDetail.jsx'
+
 
 export default function Recipes() {
   const [suggestions, setSuggestions] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
+  const [selectedId, setSelectedId] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -61,29 +64,34 @@ export default function Recipes() {
         <ul>
           {suggestions.map((recipe) => (
             <li key={recipe.id} className = { `recipe-item ${recipe.uses_expiring?.length ? 'uses-expiring': ''}`} >
-              {recipe.thumbnail && (
-                <img
-                  src = {recipe.thumbnail}
-                  alt = ""
-                  width = "120" 
-                  height = "90"
-                  loading = "lazy"
-                  style = {{objectFit: `cover` }}
-                  />
-              )}
-              <h3>
-                {recipe.name}
-              </h3>
-              {recipe.uses_expiring?.length > 0 && (
-                <span className = "pill use_soon"> 
-                  Use soon: {recipe.uses_expiring.join(', ')} 
-                </span> 
-              )}
-              <p> Uses: {recipe.uses.join(', ')}</p>
-
+              <button type="button" className = "recipe-open" onClick = {() => setSelectedId(recipe.id)}> 
+                {recipe.thumbnail && (
+                  <img
+                    src = {recipe.thumbnail}
+                    alt = ""
+                    width = "120" 
+                    height = "90"
+                    loading = "lazy"
+                    style = {{objectFit: `cover` }}
+                    />
+                )}
+                <h3>
+                  {recipe.name}
+                </h3>
+                {recipe.uses_expiring?.length > 0 && (
+                  <span className = "pill use_soon"> 
+                    Use soon: {recipe.uses_expiring.join(', ')} 
+                  </span> 
+                )}
+                <p> Uses: {recipe.uses.join(', ')}</p>
+              </button>
             </li>
           ))}
         </ul>
+      )}
+      {selectedId &&( 
+        <RecipeDetail recipeId = {selectedId} onClose = {() => setSelectedId (null)} /> 
+        
       )}
     </section>
   )
