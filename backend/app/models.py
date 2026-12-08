@@ -61,3 +61,31 @@ class Item(db.Model):
         
 
         }
+
+class ShoppingItem(db.Model): 
+    """Something to buy, addded by hand (PAN-16) or automatically when a 
+    pantry item run s out (PAN-15)"""
+
+    __tablename__ = "shopping-items"
+
+    id = db.Column(db.Integer, primary_key = True) 
+    name = db.Column(db.String(120), nullable = False) 
+    quantity = db.Column(db.Float, nullable = False, default = 1) 
+    unit = db.Column(db.String(30), nullable = True)
+    category = db.Column(db.String(30), nullable = False, default = "other") 
+    #auto or manual 
+    source = db.Column(db.String(10), nullable = False, default = "manual") 
+    #the panty item that ran out, if any 
+    pantry_item_id = db.Column(db.Integer, nullable = True) 
+    created_at = db.Column(db.DateTime, default = lambda: datetime.now(timezone.utc))
+
+    def to_dict(self):
+        return { 
+            "id": self.id,
+            "name": self.name, 
+            "quantity": self.quantity,
+            "unit": self.unit, 
+            "category": self.category, 
+            "source": self.source, 
+            "pantry_item_id": self.pantry_item_id, 
+        }
