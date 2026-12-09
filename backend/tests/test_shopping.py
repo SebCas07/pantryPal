@@ -47,3 +47,59 @@ def test_positive_quantity_does_not_add_shopping_item(client):
 
     assert response.status_code == 200
     assert client.get("/api/shopping-list").get_json() == []
+
+
+def test_add_manual_shopping_item(client):
+    response = client.post(
+        "/api/shopping-list",
+        json={
+            "name": "  Apples  ",
+            "quantity": 3,
+            "unit": "bags",
+            "category": "produce",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.get_json() == {
+        "id": 1,
+        "name": "Apples",
+        "quantity": 3,
+        "unit": "bags",
+        "category": "produce",
+        "source": "manual",
+        "pantry_item_id": None,
+    }
+
+
+def test_manual_shopping_item_rejects_invalid_fields(client):
+    response = client.post(
+        "/api/shopping-list",
+        json={"name": " ", "quantity": 0, "category": "toys"},
+    )
+
+    assert response.status_code == 400
+    errors = response.get_json()["errors"]
+    assert {"name", "quantity", "category"} <= errors.keys()
+
+
+def test_manual_shopping_item_rejects_case_insensitive_duplicate(client):
+    client.post("/api/shopping-list", json={"name": "Apples"})
+
+    response = client.post("/api/shopping-list", json={"name": " apples "})
+
+    assert response.status_code == 409
+    assert "name" in response.get_json()["errors"]
+    assert len(client.get("/api/shopping-list").get_json()) == 1
+
+
+def test_delete_shopping_item(client):
+    entry = client.post(
+        "/api/shopping-list",
+        json={"name": "Apples"},
+    ).get_json()
+
+    response = client.delete(f"/api/shopping-list/{entry['id']}")
+
+    assert response.status_code == 204
+    assert client.get("/api/shopping-list").get_json() == []
