@@ -22,7 +22,7 @@ function App() {
 
   const refresh = useCallback(async () => {
     try {
-      const [list, dash, categoryList] = await Promise.all([
+      const [list, dash, categoryList, shopping] = await Promise.all([
         api.listItems(filters),
         api.dashboard(),
         api.getCategories(),
@@ -31,6 +31,7 @@ function App() {
       setItems(list)
       setDashboard(dash)
       setCategories(categoryList)
+      setShoppingList(shopping)
       setError('')
     } catch (requestError) {
       setError(
