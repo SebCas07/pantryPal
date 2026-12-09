@@ -5,6 +5,8 @@ import Dashboard from './components/Dashboard.jsx'
 import FilterBar from './components/FilterBar.jsx'
 import ItemForm from './components/ItemForm'
 import ItemList from './components/ItemList'
+import ShoppingList from './components/ShoppingList.jsx'
+
 
 function App() {
   const [items, setItems] = useState([])
@@ -16,17 +18,20 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [shoppingList, setShoppingList] = useState([])
 
   const refresh = useCallback(async () => {
     try {
-      const [list, dash, categoryList] = await Promise.all([
+      const [list, dash, categoryList, shopping] = await Promise.all([
         api.listItems(filters),
         api.dashboard(),
         api.getCategories(),
+        api.getShoppingList(), 
       ])
       setItems(list)
       setDashboard(dash)
       setCategories(categoryList)
+      setShoppingList(shopping)
       setError('')
     } catch (requestError) {
       setError(
@@ -143,8 +148,9 @@ function App() {
           />
         )}
       </section>
-
+      <ShoppingList entries = {shoppingList} />
       <Recipes />
+      
     </main>
   )
 }

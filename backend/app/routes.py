@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from flask import Blueprint, current_app, jsonify, request
 
 from .models import CATEGORIES, Item, db
+from .shopping import add_if_used_up
 
 api = Blueprint("api", __name__) 
 
@@ -120,6 +121,7 @@ def update_item(item_id):
         return jsonify(errors=errors), 400
     for field, value in clean.items(): 
         setattr(item, field, value)
+    add_if_used_up(item)
     db.session.commit()
     return jsonify (item.to_dict(_use_soon_days()))
 
