@@ -13,7 +13,7 @@ def test_zero_quantity_adds_item_to_shopping_list(client):
     )
 
     assert response.status_code == 200
-    shopping_items = client.get("/api/shopping").get_json()
+    shopping_items = client.get("/api/shopping-list").get_json()
     assert shopping_items == [
         {
             "id": 1,
@@ -34,7 +34,7 @@ def test_repeated_zero_quantity_update_does_not_duplicate_entry(client):
     client.put(item_url, json={"quantity": 0})
     client.put(item_url, json={"quantity": 0})
 
-    assert len(client.get("/api/shopping").get_json()) == 1
+    assert len(client.get("/api/shopping-list").get_json()) == 1
 
 
 def test_positive_quantity_does_not_add_shopping_item(client):
@@ -46,4 +46,4 @@ def test_positive_quantity_does_not_add_shopping_item(client):
     )
 
     assert response.status_code == 200
-    assert client.get("/api/shopping").get_json() == []
+    assert client.get("/api/shopping-list").get_json() == []

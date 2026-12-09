@@ -32,7 +32,7 @@ def add_if_used_up(item):
     )
 
 
-@shopping_api.get("/shopping")
+@shopping_api.get("/shopping-list")
 def list_shopping_items():
     items = ShoppingItem.query.order_by(ShoppingItem.name).all()
     return jsonify([item.to_dict() for item in items])
