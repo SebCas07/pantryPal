@@ -8,6 +8,7 @@ import ItemList from './components/ItemList'
 import ShoppingList from './components/ShoppingList.jsx'
 
 
+
 function App() {
   const [items, setItems] = useState([])
   const [dashboard, setDashboard] = useState(null)
@@ -90,6 +91,26 @@ function App() {
     }
   }
 
+  async function handleAddShopping(entry) { 
+    setMessage('')
+    await api.addShoppingItem(entry)
+    setMessage(`${entry.name} was added to your shopping list`)
+    await refresh()
+  }
+
+  async function handleRemoveShopping(id) { 
+    setError('')
+    setMessage('')
+    try { 
+      await api.removeShoppingItem(id) 
+      await refresh()
+      setMessage(`Item removed from your shopping list.`)
+
+    } catch (requestError) { 
+      setError(requestError.message)
+    }
+  }
+
   return (
     <main className="pantry-app">
       <header className="pantry-app__header">
@@ -148,7 +169,11 @@ function App() {
           />
         )}
       </section>
-      <ShoppingList entries = {shoppingList} />
+      <ShoppingList 
+        entries = {shoppingList} 
+        onAdd = { handleAddShopping } 
+        onRemove={handleRemoveShopping}
+      />
       <Recipes />
       
     </main>
