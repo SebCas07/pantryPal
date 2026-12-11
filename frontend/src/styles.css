@@ -608,3 +608,44 @@ button:disabled {
   padding: 0.6rem 0; 
   border-bottom: 1px solid #e8eee8; 
 }
+
+.shopping-form{ 
+  display: gird; 
+  grid-template-columns: 1fr 90px 110px auto;
+  gap: 8px; 
+  margin-bottom: 12px; 
+}
+
+.shopping-form input{
+  width: 100%; 
+  min-height: 42px;
+  padding: 0.55rem 0.75rem; 
+  border: 1px solid #cbd8cd; 
+  border-radius: 0.5rem; 
+  background: #fff; 
+  color: var(--color-ink); 
+} 
+
+.shopping-list__actions{ 
+  display: flex; 
+  align-items: center; 
+  gap: 8px; 
+} 
+
+.shopping-list .danger { 
+  min-height: 34px; 
+  padding: 0.35rem 0.65rem; 
+  font-size: 0.85rem; 
+  border-color: #9f3434; 
+  background: #9f3434; 
+}
+
+.field-error{
+  color: var(--color-danger); 
+  font-size: 0.85rem; 
+  margin: 0 0 8px; 
+} 
+
+@media (max-width: 760px) { 
+  .shopping-form{ grid-template-columns: 1fr 1fr;}
+}
