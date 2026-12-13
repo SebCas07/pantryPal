@@ -36,6 +36,7 @@ class Item(db.Model):
     unit = db.Column(db.String(30), nullable=True)
     category = db.Column(db.String(30), nullable = False, default = "other") 
     expiration_date = db.Column(db.Date, nullable=True)
+    low_stock_threshold = db.Column(db.Float, nullable=True)
     created_at = db.Column(db.DateTime, default = lambda: datetime.now(timezone.utc))
 
     #in short: get expiration date and subtract it by the day this is ran to get expiration date
@@ -45,6 +46,12 @@ class Item(db.Model):
         today = today or date.today()
         return (self.expiration_date - today).days
 
+    def is_low_stock(self): 
+        """True when the item has run out, or dropped to its low-stock amount"""
+        if self.quantity <= 0: 
+            return True
+        return self.low_stock_threshold is not None and self.quantity <= self.low_stock_threshold
+    
     def to_dict(self, use_soon_days = 3): 
         days_left = self.days_until_expiry()
         return { 
@@ -57,7 +64,9 @@ class Item(db.Model):
                 self.expiration_date.isoformat() 
                 if self.expiration_date else None, 
             "days_until_expiry": days_left, 
-            "status": expiry_status(days_left, use_soon_days) 
+            "status": expiry_status(days_left, use_soon_days),
+            "low_stock_threshold": self.low_stock_threshold, 
+            "low_stock": self.is_low_stock(),
         
 
         }

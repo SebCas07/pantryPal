@@ -12,8 +12,8 @@ shopping_api = Blueprint("shopping", __name__)
 
 def add_if_used_up(item):
     """Add an automatic shopping entry when a pantry item reaches zero."""
-    if item.quantity > 0:
-        return
+    if not item.is_low_stock():
+        return None
 
     existing = ShoppingItem.query.filter(
         ShoppingItem.source == "auto",

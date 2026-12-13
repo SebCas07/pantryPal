@@ -44,6 +44,19 @@ def _validate(data, partial=False):
         else: 
             clean["category"] = category
 
+    if "low_stock_threshold" in data: 
+        raw = data.get("low_stock_threshold")
+        if raw in (None, ""): 
+            clean["low_stock_threshold"] = None
+        else: 
+            try: 
+                threshold = float(raw)
+                if threshold < 0: 
+                    raise ValueError
+                clean["low_stock_threshold"] = threshold
+            except (TypeError, ValueError): 
+                errors["low_stock_threshold"] = "Low-stock amount must be a number of 0 or more"
+                
     if "expiration_date" in data: 
         raw = data.get("expiration_date") 
         if raw in (None, ""): 
