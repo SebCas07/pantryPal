@@ -138,3 +138,94 @@ def test_get_shopping_list_returns_items_sorted_by_name(client):
             "pantry_item_id": None,
         },
     ]
+
+
+def get_list(client):
+    response = client.get("/api/shopping-list")
+    assert response.status_code == 200
+    return response.get_json()
+
+
+def test_low_stock_threshold_is_saved_and_reported(client):
+    response = client.post(
+        "/api/items",
+        json={"name": "Rice", "quantity": 2, "low_stock_threshold": 3},
+    )
+
+    assert response.status_code == 201
+    item = response.get_json()
+    assert item["low_stock_threshold"] == 3
+    assert item["low_stock"] is True
+
+    response = client.get(f"/api/items/{item['id']}")
+
+    assert response.status_code == 200
+    assert response.get_json()["low_stock_threshold"] == 3
+    assert response.get_json()["low_stock"] is True
+
+
+def test_dropping_to_low_stock_amount_adds_to_list(client):
+    pantry_item = add_pantry_item(
+        client,
+        quantity=5,
+        low_stock_threshold=2,
+    )
+
+    response = client.put(
+        f"/api/items/{pantry_item['id']}",
+        json={"quantity": 2},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["low_stock"] is True
+    assert get_list(client) == [
+        {
+            "id": 1,
+            "name": "Milk",
+            "quantity": 1,
+            "unit": "carton",
+            "category": "dairy",
+            "source": "auto",
+            "pantry_item_id": pantry_item["id"],
+        }
+    ]
+
+
+def test_without_threshold_only_zero_counts_as_low(client):
+    pantry_item = add_pantry_item(client, quantity=3)
+    item_url = f"/api/items/{pantry_item['id']}"
+
+    response = client.put(item_url, json={"quantity": 1})
+
+    assert response.status_code == 200
+    assert response.get_json()["low_stock"] is False
+    assert get_list(client) == []
+
+    response = client.put(item_url, json={"quantity": 0})
+
+    assert response.status_code == 200
+    assert response.get_json()["low_stock"] is True
+    assert len(get_list(client)) == 1
+
+
+def test_threshold_can_be_cleared_and_must_not_be_negative(client):
+    pantry_item = add_pantry_item(
+        client,
+        quantity=5,
+        low_stock_threshold=2,
+    )
+    item_url = f"/api/items/{pantry_item['id']}"
+
+    response = client.put(item_url, json={"low_stock_threshold": None})
+
+    assert response.status_code == 200
+    assert response.get_json()["low_stock_threshold"] is None
+    assert response.get_json()["low_stock"] is False
+
+    response = client.put(item_url, json={"low_stock_threshold": -1})
+
+    assert response.status_code == 400
+    assert "low_stock_threshold" in response.get_json()["errors"]
+    item = client.get(item_url).get_json()
+    assert item["low_stock_threshold"] is None
+    assert item["low_stock"] is False
