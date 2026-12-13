@@ -14,6 +14,7 @@ function ItemForm({
     unit: initial?.unit ?? '',
     category: initial?.category ?? categories[0] ?? 'other',
     expiration_date: initial?.expiration_date ?? '',
+    low_stock_threshold: initial?.low_stock_threshold ?? '',
   })
 
   function handleChange(event) {
@@ -28,6 +29,7 @@ function ItemForm({
       quantity: Number(form.quantity),
       unit: form.unit.trim() || null,
       expiration_date: form.expiration_date || null,
+      low_stock_threshold: '' ? null: Number(form.low_stock_threshold),
     })
   }
 
@@ -55,6 +57,20 @@ function ItemForm({
           step="any"
           required
         />
+      </label>
+      
+      <label> 
+        Low stock at
+        <input
+          name = "low_stock_threshold"
+          type = "number"
+          value = {form.low_stock_threshold} 
+          onChange = {handleChange}
+          min = "0"
+          step = "any"
+          placeholder = "optional, e.g. 2"
+        />
+        <span className = "field-hint"> Added to your shopping list when quantity drops to this </span> 
       </label>
 
       <label>
