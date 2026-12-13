@@ -1,10 +1,13 @@
 """PantryPal Flask application factory."""
 
+from flask_migrate import Migrate
 from flask import Flask
 from flask_cors import CORS
 
 from .config import Config
 from .models import db
+
+migrate = Migrate()
 
 
 
@@ -14,6 +17,7 @@ def create_app(config_object=Config):
     app.config.from_object(config_object)
 
     db.init_app(app)
+    migrate.init_app(app, db)
     CORS(app, origins = app.config["CORS_ORIGINS"])
 
     from .routes import api
@@ -22,8 +26,5 @@ def create_app(config_object=Config):
     app.register_blueprint(api, url_prefix="/api")
     app.register_blueprint(recipes_api, url_prefix="/api")
     app.register_blueprint(shopping_api, url_prefix="/api")
-    #create tables on startup. Swap for Flask-Migrate later
-    with app.app_context():
-        db.create_all()
 
     return app

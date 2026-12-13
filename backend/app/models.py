@@ -66,7 +66,7 @@ class ShoppingItem(db.Model):
     """Something to buy, addded by hand (PAN-16) or automatically when a 
     pantry item run s out (PAN-15)"""
 
-    __tablename__ = "shopping-items"
+    __tablename__ = "shopping_items"
 
     id = db.Column(db.Integer, primary_key = True) 
     name = db.Column(db.String(120), nullable = False) 
