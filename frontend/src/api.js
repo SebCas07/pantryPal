@@ -5,6 +5,7 @@ export const recipeDetails = (id) => request(`/recipes/${id}`)
 export const getShoppingList = () => request('/shopping-list') 
 export const addShoppingItem = (entry) => request('/shopping-list', jsonRequest('POST', entry))
 export const removeShoppingItem = (id) => request(`/shopping-list/${id}`, {method: 'DELETE'})
+export const purchaseShoppingItem = (id, body = {}) => request(`/shopping-list/${id}/purchase`, jsonRequest('POST', body))
 async function request(path, options = {}) {
 const response = await fetch(`${API_BASE}${path}`, options)
 const data = response.status === 204 ? null : await response.json()

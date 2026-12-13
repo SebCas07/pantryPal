@@ -88,7 +88,7 @@ def remove_shopping_item(entry_id):
     db.session.commit()
     return "", 204
 
-@shopping_api.post("/shoppin-list/<int:entry_id>/purchase")
+@shopping_api.post("/shopping-list/<int:entry_id>/purchase")
 def purchase_shopping_item(entry_id): 
     """PAN-17: Check an item off and moe it into the pantry. 
         restcoks the pantry item it came from (or one with the same name), or
