@@ -1,9 +1,11 @@
 """Shopping-list API and automatic pantry-to-shopping-list updates."""
 
-from flask import Blueprint, jsonify, request
+from datetime import date
+
+from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy import func
 
-from .models import CATEGORIES, ShoppingItem, db
+from .models import CATEGORIES, Item, ShoppingItem, db
 
 shopping_api = Blueprint("shopping", __name__)
 
@@ -85,3 +87,46 @@ def remove_shopping_item(entry_id):
     db.session.delete(entry)
     db.session.commit()
     return "", 204
+
+@shopping_api.post("/shoppin-list/<int:entry_id>/purchase")
+def purchase_shopping_item(entry_id): 
+    """PAN-17: Check an item off and moe it into the pantry. 
+        restcoks the pantry item it came from (or one with the same name), or
+        creastes a new pantry item. Optional JSON body: {"expiration_date":"YYYY-MM-DD"}"""
+
+    entry = db.get_or_404(ShoppingItem, entry_id) 
+    data = request.get_json(silent = True) or {}
+
+    expiration = None
+    raw_date = data.get("expiration_date")
+    if raw_date: 
+        try: 
+            expiration = date.fromisoformat(raw_date)
+        except (TypeError, ValueError): 
+            return jsonify(errros = {"expiraiton_date": "Use the format YYYY-MM-DD."}), 400
+
+    item = None
+    if entry.pantry_item_id: 
+        item = db.session.get(Item, entry.pantry_item_id)
+    if item is None: 
+        item = Item.query.filter(func.lower(Item.name) == entry.name.lower()).first()
+
+    if item: 
+        item.quantity = (item.quantity or 0) + entry.quantity
+        #new stock means the old date no longer applies 
+        item.expiration_date = expiration
+    else: 
+        item = Item (
+            name = entry.name, 
+            quantity = entry.quantity, 
+            unit = entry.unit, 
+            category = entry.category, 
+            expiration_date = expiration, 
+        )
+        db.session.add(item)
+
+    db.session.delete(entry)
+    db.session.commit()
+    return jsonify (item = item.to_dict(current_app.config["USE_SOON_DAYS"]), remove_id = entry_id)
+
+        
