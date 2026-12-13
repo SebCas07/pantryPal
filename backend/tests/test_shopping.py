@@ -103,3 +103,38 @@ def test_delete_shopping_item(client):
 
     assert response.status_code == 204
     assert client.get("/api/shopping-list").get_json() == []
+
+
+def test_get_shopping_list_returns_items_sorted_by_name(client):
+    client.post(
+        "/api/shopping-list",
+        json={"name": "Zucchini", "quantity": 2, "unit": "each"},
+    )
+    client.post(
+        "/api/shopping-list",
+        json={"name": "Apples", "quantity": 3, "category": "produce"},
+    )
+
+    response = client.get("/api/shopping-list")
+
+    assert response.status_code == 200
+    assert response.get_json() == [
+        {
+            "id": 2,
+            "name": "Apples",
+            "quantity": 3,
+            "unit": None,
+            "category": "produce",
+            "source": "manual",
+            "pantry_item_id": None,
+        },
+        {
+            "id": 1,
+            "name": "Zucchini",
+            "quantity": 2,
+            "unit": "each",
+            "category": "other",
+            "source": "manual",
+            "pantry_item_id": None,
+        },
+    ]

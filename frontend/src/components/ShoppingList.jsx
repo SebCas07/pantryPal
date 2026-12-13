@@ -1,6 +1,6 @@
 import {useState} from 'react'
 
-export default function ShoppingList({entries = [], onAdd, onRemove }){ 
+export default function ShoppingList({entries = [], onAdd, onRemove, onPurchase }){ 
 
     const list = Array.isArray(entries) ? entries : []
     const [name, setName] = useState('')
@@ -8,6 +8,7 @@ export default function ShoppingList({entries = [], onAdd, onRemove }){
     const [unit, setUnit] = useState('')
     const [error, setError] = useState('')
     const [saving, setSaving] = useState(false)
+    const [buyingId, setBuyingId] = useState(null)
 
     async function handleSubmit(event) { 
         event.preventDefault()
@@ -24,6 +25,15 @@ export default function ShoppingList({entries = [], onAdd, onRemove }){
             setSaving(false)
         }
           
+    }
+    async function handleBought(entry) {
+        setBuyingId(entry.id)
+        try { 
+            await onPurchase(entry)
+
+        } finally { 
+            setBuyingId(null)
+        }
     }
     return ( 
         <section className = "card" aria-labelledby= "shopping-title"> 
@@ -68,12 +78,20 @@ export default function ShoppingList({entries = [], onAdd, onRemove }){
                 <ul className = "shopping-list"> 
                     {list.map((entry) => ( 
                         <li key = {entry.id}> 
-                            <span>
-                                <strong> {entry.name} </strong> 
-                                {`${entry.quantity}`}
-                                {entry.unit ? ` (${entry.unit})` : ``}
-
-                            </span>
+                            <label className = "shoppint-check"> 
+                                <input 
+                                    type = "checkbox"
+                                    checked = {false} 
+                                    disabled = {buyingId === entry.id}
+                                    onChange = {() => handleBought(entry)}
+                                    aria-label = {`Bought ${entry.name}`}
+                                /> 
+                                <span> 
+                                    <strong> {entry.name}</strong> 
+                                    {` x ${entry.quantity}`} 
+                                    {entry.unit ? ` ${entry.unit}` : ''} 
+                                </span> 
+                            </label>
                             <span className = "shopping-list__actions"> 
 
                                 {entry.source === 'auto' && <span className = "pill none"> Ran out </span>}

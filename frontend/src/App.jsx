@@ -111,6 +111,19 @@ function App() {
     }
   }
 
+  async function handlePurchaseShopping(entry) { 
+    setError('')
+    setMessage('')
+    try { 
+      await api.purchaseShoppingItem(entry.id)
+      await refresh()
+      setMessage(`${entry.name} moved to your pantry. Edit it to add an expiration date.`) 
+      
+    } catch (requestError) { 
+      setError(requestError.message)
+    }
+  }
+
   return (
     <main className="pantry-app">
       <header className="pantry-app__header">
@@ -173,6 +186,7 @@ function App() {
         entries = {shoppingList} 
         onAdd = { handleAddShopping } 
         onRemove={handleRemoveShopping}
+        onPurchase={handlePurchaseShopping}
       />
       <Recipes />
       

@@ -649,3 +649,17 @@ button:disabled {
 @media (max-width: 760px) { 
   .shopping-form{ grid-template-columns: 1fr 1fr;}
 }
+
+.shopping-check{
+  display: flex; 
+  align-items: center; 
+  gap: 10px; 
+  cursor: pointer; 
+}
+
+.shopping-check input [type = "checkbox"] { 
+  width: 20px; 
+  height: 20px; 
+  accent-color: var(--color-green); 
+  cursor: pointer; 
+}
