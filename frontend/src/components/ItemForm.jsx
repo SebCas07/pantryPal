@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { COMMON_ITEMS, COMMON_UNITS } from './suggestions.js'
+import { COMMON_ITEMS, COMMON_UNITS } from './suggestion.js'
 
 function ItemForm({
   categories = [],
