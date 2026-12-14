@@ -1,4 +1,5 @@
 """REST API for pantry items."""
+# AI-assisted: Copilot suggested parts of the item filtering; see ../../docs/AI_USAGE.md.
 
 from datetime import date, timedelta
 

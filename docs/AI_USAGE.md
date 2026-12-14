@@ -1,5 +1,15 @@
 # AI Usage
 
+## Generated or assisted files
+
+The following source files contain AI-generated or AI-assisted work:
+
+- [frontend/src/App.jsx](../frontend/src/App.jsx) - AI-assisted React app composition.
+- [backend/app/routes.py](../backend/app/routes.py) - AI-assisted item filtering implementation.
+- [backend/wsgi.py](../backend/wsgi.py) - AI-assisted WSGI startup and debugging.
+- [frontend/vite.config.js](../frontend/vite.config.js) - AI-assisted local API proxy configuration.
+- [frontend/nginx.conf.template](../frontend/nginx.conf.template) - AI-generated API proxy configuration, reviewed and corrected.
+
 ## Scaffolding
 
 Claude produced the initial starter project and sprint plan. I adapted that scaffold branch by branch, replacing starter placeholders with the PantryPal Flask API, React interface, tests, containers, and Cloud Run deployment configuration.

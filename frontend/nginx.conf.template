@@ -1,4 +1,5 @@
 server {
+# AI-assisted: Nginx API proxy was generated and corrected with AI; see ../docs/AI_USAGE.md.
     listen 8080;
     server_name _;
 

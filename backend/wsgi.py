@@ -1,4 +1,5 @@
 """WSGI entry point for PantryPal."""
+# AI-assisted: WSGI startup was debugged with Copilot; see ../../docs/AI_USAGE.md.
 
 import os
 from app import create_app

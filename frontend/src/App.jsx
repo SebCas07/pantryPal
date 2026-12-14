@@ -1,3 +1,4 @@
+// AI-assisted: PantryPal app composition; see ../../docs/AI_USAGE.md.
 import Recipes from "./components/Recipes.jsx"
 import { useCallback, useEffect, useState } from 'react'
 import * as api from './api'
