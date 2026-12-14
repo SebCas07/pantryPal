@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import { COMMON_ITEMS } from './suggestion.js'
 
 export default function ShoppingList({entries = [], onAdd, onRemove, onPurchase }){ 
 
@@ -46,8 +47,12 @@ export default function ShoppingList({entries = [], onAdd, onRemove, onPurchase 
                         value = {name} 
                         onChange = {(e) => setName(e.target.value)} 
                         placeholder='Add Something to buy, e.g. Bread'
+                        list="shopping-name-suggestions"
                         required
                     /> 
+                    <datalist id="shopping-name-suggestions">
+                        {COMMON_ITEMS.map((item) => <option key={item} value={item} />)}
+                    </datalist>
                 </label>
                 <label> 
                     <span className="visually-hidden"> Quantity </span> 
