@@ -129,7 +129,7 @@ function App() {
       <header className="pantry-app__header">
         <p className="pantry-app__eyebrow">PantryPal</p>
         <h1>Your pantry, at a glance</h1>
-        <p>Keep track of what you have and use food before it expires.</p>
+        <p>Track your food, cook what you have, and waste less.</p>
       </header>
 
       {dashboard && <Dashboard data={dashboard} />}
