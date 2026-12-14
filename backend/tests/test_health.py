@@ -1,2 +1,2 @@
 def test_health(client):
-    assert client.get("/api/health").get_json()=={"status": "broken"}
+    assert client.get("/api/health").get_json()=={"status": "ok"}
