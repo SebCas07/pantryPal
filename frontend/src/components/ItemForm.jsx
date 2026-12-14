@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { COMMON_ITEMS, COMMON_UNITS } from './suggestions.js'
 
 function ItemForm({
   categories = [],
@@ -42,8 +43,19 @@ function ItemForm({
           value={form.name}
           onChange={handleChange}
           maxLength={120}
+          list = "item-name-suggestions"
+          placeholder = "e.g. Milk, Chicken, Rice"
           required
         />
+        <datalist id = "item-name-suggestions"> 
+          {COMMON_ITEMS.map((item) => (
+            <option key = {item} value = {item} /> 
+
+          ))}
+        </datalist>
+        <span className = "field-hint"> 
+          Keep it simple, like "Milk", so recipe suggestions can find it 
+        </span> 
       </label>
 
       <label>
@@ -80,7 +92,16 @@ function ItemForm({
           value={form.unit}
           onChange={handleChange}
           maxLength={30}
+          list = "item-unit-suggestions"
+          placeholder = "e.g. gal, lb, carton"
         />
+        <datalist id = "item-unit-suggestions"> 
+          {COMMON_UNITS.map((unit) => (
+            <option key = {unit} value = {unit} /> 
+        
+          ))}
+        </datalist>
+        <span className="field-hint">Optional. How you count it: bag, lb, carton...</span>
       </label>
 
       <label>
