@@ -64,7 +64,7 @@ PantryPal tracks the food in your kitchen, warns you before it expires, suggests
 | Cloud | Google Cloud Run, Cloud SQL, Artifact Registry, Secret Manager |
 | CI/CD | GitHub Actions, Workload Identity Federation |
 | Testing | pytest (40+ tests), CI build and migration checks |
-| AI tools | Claude, GitHub Copilot |
+| AI tools | GitHub Copilot |
 | Project management | Jira (3 sprints), Confluence |
 
 ---
@@ -261,16 +261,15 @@ AI tools were used throughout, and every AI-produced piece was reviewed, tested 
  
 | Tool | Used for |
 |---|---|
-| **Claude** | Turning the project plan into a starter scaffold. Sprint and branch planning mapped to Jira. Backend features (recipes, shopping list, migrations, secret-based config), tests, and the CI/CD workflow. Step-by-step Google Cloud setup. Debugging. Drafting documentation. |
 | **GitHub Copilot** | Inline completions while building each feature branch in VS Code, and test suggestions |
  
 **How AI-generated code is marked:** files and functions that came from an AI tool start with a comment naming the tool and the story, plus what I changed. For example:
 ```python
-# AI-assisted: drafted with Claude (PAN-12/13/14), reviewed and adapted. See docs/AI_USAGE.md.
+# AI-assisted: drafted with AI (PAN-12/13/14), reviewed and adapted. See docs/AI_USAGE.md.
 ```
  
 ### Example 1: AI-generated feature logic (PAN-13)
-Claude proposed weighting recipes by how soon their ingredients expire:
+The AI assistant proposed weighting recipes by how soon their ingredients expire:
 ```python
 # How much each pantry item counts toward a recipe's score, by expiry status.
 WEIGHTS = {"use_soon": 3, "this_week": 2}
