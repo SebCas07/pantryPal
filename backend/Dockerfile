@@ -16,6 +16,8 @@ RUN addgroup --system app \
 
 COPY --chown=app:app app ./app
 COPY --chown=app:app wsgi.py .
+COPY --chown=app:app migrate_db.py .
+COPY --chown=app:app migrations ./migrations
 
 USER app
 
